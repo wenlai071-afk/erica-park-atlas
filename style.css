@@ -1,0 +1,156 @@
+:root {color:#28473e;background:#f4ede2;font:16px/1.45 system-ui,"Malgun Gothic",sans-serif}
+* {box-sizing:border-box}
+body {margin:0}
+main {max-width:1440px;margin:auto}
+button {font:inherit}
+.map-frame {min-width:0}
+.map,.conclusion {display:block;width:100%;height:auto;overflow:hidden}
+.atlas {position:relative;display:flex;align-items:flex-start}
+.map-frame {flex:1}
+.conclusion {margin-top:3px}
+.screen-reader {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.park-hit {fill:transparent;stroke:transparent;stroke-width:3;cursor:pointer;outline:none}
+.park-hit:hover,.park-hit:focus-visible {fill:#efffcd24;stroke:#faffdf}
+.park-hit:focus-visible rect {stroke:#163d30;stroke-width:5}
+.map-selection {pointer-events:none}
+.highlight {fill-opacity:.22;stroke-width:3;stroke-linejoin:round;animation:appear .25s ease-out both}
+.route {fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 1.4px #fff);stroke-dasharray:1;animation:draw .62s ease-out both}
+.details {position:relative;width:min(30%,345px);margin:12px 10px 8px 0;max-height:clamp(430px,57vw,760px);overflow:auto;overscroll-behavior:contain;border-radius:20px;background:#fcf7ec;border:1px solid #e0d8c7;box-shadow:0 8px 20px #3a4c3624;animation:appear .22s ease-out both}
+.detail-header {position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:9px;padding:14px;background:#faf3e5;border-bottom:2px solid var(--route-color)}
+.detail-header h2 {margin:0;font-size:1.25rem;line-height:1.2}
+.detail-header p {margin:5px 0 0;font-size:.875rem}
+.score {margin-left:auto;font-size:1.65rem;font-variant-numeric:tabular-nums}
+.close {display:grid;place-items:center;width:36px;height:36px;flex:none;border:1px solid #aab69d;border-radius:50%;background:#f5f4e8;color:#29483c;font-size:1.5rem;line-height:1;cursor:pointer}
+.close:focus-visible,.close:hover {outline:2px solid #52745d;outline-offset:2px}
+.detail-content {padding:10px;display:grid;gap:9px;animation:appear .2s ease-out both}
+.chart {padding:10px;background:#f8f3e6;border:1px solid #e8e1d3;border-radius:13px}
+.chart h3 {font-size:.93rem;margin:0 0 5px}
+.chart svg {display:block;width:100%;max-height:170px}
+.chart svg text {font-size:12px;fill:#28473e;font-family:inherit}
+.grid-line {fill:none;stroke:#a8b6a0;stroke-width:1}
+.axis-values,.summary {margin:0;font-size:.875rem}
+.axis-values div,.summary div {display:flex;justify-content:space-between;gap:8px;padding:4px 0}
+.axis-values dd,.summary dd {margin:0;text-align:right;font-weight:600}
+.axis-values .missing {color:#59685a;font-weight:400}
+.summary div+div {border-top:1px solid #e2dfd1}
+.map-key {display:inline-flex;gap:5px;align-items:center;font-size:.875rem}
+.map-key span {width:11px;height:11px;display:inline-block;border-radius:3px;flex:none}
+@keyframes draw {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
+@keyframes appear {from {opacity:0} to {opacity:1}}
+@media(max-width:760px) {
+  .atlas {display:block}
+  .details {position:fixed;z-index:2;inset:auto 8px max(8px,env(safe-area-inset-bottom));margin:0;width:auto;max-height:48dvh}
+  .detail-content {padding:9px}
+  .detail-header {padding:8px 12px}
+  body:has(.details) main {padding-bottom:48dvh}
+}
+@media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important}}
+.route-note {margin:0;padding:8px 10px;border-left:3px solid var(--route-color);border-radius:5px;background:#f3ecdb;font-size:.875rem}
+.route-note strong {display:block}
+.geographic-atlas {padding:24px clamp(12px,3vw,44px) 18px}
+.atlas-heading {display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin:0 0 12px}
+.atlas-heading h1 {font-size:clamp(1.85rem,4vw,3.55rem);line-height:1.06;letter-spacing:-.045em;margin:5px 0 7px}
+.university-name {font-size:.78rem;letter-spacing:.11em;margin:0}
+.atlas-caption {font-size:.92rem;margin:0}
+.place-search {position:relative;z-index:5;width:min(100%,370px)}
+.place-search form {display:flex;gap:6px}
+.place-search input {min-width:0;flex:1;padding:10px 12px;background:#fffaf0;border:1px solid #b7c1a8;border-radius:10px;color:#28473e;font:inherit}
+.place-search button {border:0;border-radius:10px;background:#305648;color:#fffaf0;cursor:pointer;padding:8px 15px;font-weight:650}
+.search-status {font-size:.82rem;margin:5px 0 0}
+.search-results {position:absolute;top:100%;left:0;right:0;list-style:none;padding:6px;margin:5px 0 0;max-height:52vh;overflow:auto;background:#fcf7ec;border-radius:10px;box-shadow:0 4px 18px #263e3436}
+.search-results button {display:flex;flex-direction:column;text-align:left;background:transparent;color:#28473e;width:100%}
+.search-results button:hover,.search-results button:focus-visible {background:#e3ebd9}
+.search-results small {font-weight:400}
+.geographic-layout {gap:12px;align-items:stretch}
+.geo-map {height:clamp(430px,65vh,750px);background:#f6f1e7;border:1px solid #d4d5c6;border-radius:16px;z-index:1;font-family:inherit;color:#28473e}
+.geographic-layout .details {margin:0;width:min(30%,350px);max-height:clamp(430px,65vh,750px)}
+.geographic-layout .details .close {margin-left:auto}
+.geo-credit {font-size:.78rem;margin:5px 0 12px;color:#566957}
+.atlas-map-icon {overflow:visible}
+.atlas-map-icon span {display:inline-flex;align-items:center;gap:4px;white-space:nowrap;transform:translate(-50%,-100%);border-radius:20px;padding:3px 8px;font-size:.78rem;font-weight:700;box-shadow:0 2px 5px #314a3e2b}
+.atlas-map-icon small {font-size:.7rem}
+.park-marker {color:#fff;background:#335f4d;border:1px solid #f9fff1}
+.campus-marker {color:#254a60;background:#edf6fa;border:1px solid #7098aa}
+.poi-marker {color:#3d5146;background:#fffdf4ec;border:1px solid #e8e3d6;padding:1px 4px!important;font-size:.68rem!important}
+.selected-marker {color:#fffaf0;background:#77501f;border:1px solid #fff6d9}
+.location-details p {margin:2px 0}
+.location-details a {color:#275748}
+@media(max-width:760px) {
+  .geographic-atlas {padding-top:13px}
+  .atlas-heading {display:block}
+  .place-search {margin-top:10px;width:100%}
+  .geo-map {height:clamp(380px,63dvh,610px)}
+  .geographic-layout .details {position:relative;inset:auto;width:100%;max-height:49dvh;margin-top:8px}
+  body:has(.details) .geographic-atlas {padding-bottom:18px}
+}
+.leaflet-tooltip.park-quick-info {
+  background:#fcf7ec;border:1px solid #d7cdb7;border-radius:10px;
+  color:#28473e;padding:6px 9px;box-shadow:0 2px 9px #30483b2e;
+  white-space:normal;width:max-content;max-width:135px;font:inherit;font-size:.75rem;
+}
+.park-quick-info strong {display:block;font-size:.83rem}
+.leaflet-tooltip-right.park-quick-info::before {border-right-color:#fcf7ec}
+.leaflet-tooltip-left.park-quick-info::before {border-left-color:#fcf7ec}
+.atlas-map-icon span {position:relative}
+.place-kind-icon {position:absolute;width:19px;height:19px;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;padding:2px;border:1px solid currentColor;border-radius:50%;background:#fffdf4;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;box-shadow:0 1px 3px #263e3435}
+.place-kind-shop {color:#854e1d}
+.place-kind-park {color:#326249}
+.atlas-map-icon .river-marker {background:#edf7fa;border:1px solid #6798ae;color:#235975}
+.river-popup .leaflet-popup-content-wrapper,.river-popup .leaflet-popup-tip {background:#f3fafd;color:#244f65}
+.river-popup .leaflet-popup-content {margin:10px 14px}
+.river-info {position:relative;padding-right:23px;min-width:150px;font:inherit}
+.river-info strong {font-size:.94rem}
+.river-info p {margin:3px 0 5px}
+.river-info a {color:#235975}
+.river-close {position:absolute;top:-5px;right:-8px;border:0;background:transparent;color:#244f65;cursor:pointer;font-size:1.25rem}
+.place-kind-convenience,.place-kind-supermarket {color:#805322}
+.place-kind-restaurant,.place-kind-fast_food,.place-kind-bakery {color:#984928}
+.place-kind-cafe {color:#68482f}
+.place-kind-pharmacy {color:#34654e}
+.place-kind-clothes,.place-kind-hairdresser {color:#735487}
+.place-kind-bank,.place-kind-fuel {color:#3c6580}
+.atlas-map-icon .river-marker {background:#f2f2e9;border-color:#a0aaa4;color:#4d6865}
+.river-info dl {display:grid;grid-template-columns:max-content 1fr;gap:5px 8px;margin:7px 0;font-size:.76rem}
+.river-info dt {font-weight:bold}
+.river-info dd {margin:0}
+.river-sources {display:flex;flex-wrap:wrap;gap:4px 9px;font-size:.72rem}
+.place-kind-school,.place-kind-library,.place-kind-post_office,.place-kind-museum,.place-kind-building {color:#4a6375}
+.place-kind-hospital {color:#8b463f}
+.water-label.leaflet-tooltip {background:#f1f5f3;color:#53727a;border:1px solid #c2cfd0;box-shadow:none;font-size:.7rem;padding:1px 5px}
+.road-popup .leaflet-popup-content-wrapper,.road-popup .leaflet-popup-tip {background:#fff9e8}
+.road-popup .leaflet-popup-content {margin:10px 14px}
+.road-info,.road-info a,.road-close {color:#644c23}
+.atlas-map-icon .rail-marker {color:#554068;background:#f7f1fa;border:1px solid #aa94b8}
+.place-kind-rail {color:#674579}
+.rail-popup .leaflet-popup-content-wrapper,.rail-popup .leaflet-popup-tip {background:#fbf5fc}
+.rail-popup .leaflet-popup-content {margin:10px 14px}
+.rail-info,.rail-info a,.rail-close {color:#593666}
+.leaflet-routeLayer-pane,.leaflet-routeLayer-pane canvas {pointer-events:none!important}
+.park-walk-popup .leaflet-popup-content-wrapper,.park-walk-popup .leaflet-popup-tip {background:#fcf7ec;color:#28473e}
+.park-walk-info p {margin:4px 0 0}
+.leaflet-routeLayer-pane .active-route-hit {pointer-events:stroke;cursor:pointer}
+/* The map fills the first screen. Controls and details sit above the map. */
+main.geographic-atlas {max-width:none;padding:0}
+.geographic-atlas .geographic-layout {display:block;height:100vh;height:100dvh;isolation:isolate}
+.geographic-layout .map-frame,.geographic-layout .geo-map {width:100%;height:100%;border:0;border-radius:0}
+.geographic-layout .atlas-heading {position:absolute;z-index:5;top:16px;left:18px;right:18px;gap:14px;margin:0;pointer-events:none}
+.geographic-layout .atlas-heading>div {pointer-events:auto;background:#f7f2e7f5;border:1px solid #d9ddce;border-radius:14px;box-shadow:0 3px 14px #334c3c1c;padding:11px 14px}
+.geographic-layout .atlas-heading h1 {font-size:clamp(1.4rem,2.4vw,2.55rem)}
+.geographic-layout .atlas-heading .atlas-caption {font-size:.77rem}
+.geographic-layout .place-search {width:min(36vw,370px)}
+.geographic-layout .details {position:absolute;z-index:4;top:91px;right:18px;bottom:auto;left:auto;width:min(32vw,350px);max-height:calc(100% - 155px);margin:0}
+.geographic-atlas .geo-credit,.geographic-atlas .conclusion {margin-inline:auto;width:calc(100% - 28px);max-width:1360px}
+@media(max-width:760px) {
+  body:has(.details) main.geographic-atlas {padding:0}
+  .geographic-layout .atlas-heading {display:grid;top:8px;left:8px;right:8px;gap:5px;justify-content:stretch}
+  .geographic-layout .atlas-heading>div {padding:6px 9px;border-radius:10px}
+  .geographic-layout .atlas-heading h1 {margin:3px 0 1px;line-height:1.12}
+  .geographic-layout .atlas-heading h1 br {display:none}
+  .geographic-layout .atlas-heading h1 br::after {content:' '}
+  .geographic-layout .atlas-heading .atlas-caption {display:none}
+  .geographic-layout .place-search {width:100%;margin:0}
+  .geographic-layout .place-search input {padding:6px 9px}
+  .geographic-layout .place-search form>button {padding:4px 12px}
+  .geographic-layout .details {top:auto;bottom:23px;left:8px;right:8px;width:auto;max-height:39dvh}
+  .geographic-layout:has(.details) .leaflet-bottom.leaflet-right {bottom:calc(39dvh + 22px)}
+}
