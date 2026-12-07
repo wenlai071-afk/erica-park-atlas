@@ -89,6 +89,7 @@ const iconPaths={
   museum:'M3 8l9-5 9 5zM5 11v7m7-7v7m7-7v7M3 21h18',
   hospital:'M4 4h16v16H4zM12 7v10M7 12h10',
   building:'M5 21V4h14v17M8 8h2m4 0h2M8 12h2m4 0h2M8 16h2m4 0h2',
+  river:'M2 7q3-4 6 0t8 0 6 0M2 12q3-4 6 0t8 0 6 0M2 17q3-4 6 0t8 0 6 0',
   rail:'M6 4h12v13H6zm0 7h12m-9 8-3 3m9-3 3 3M9 14h.1m6 0h.1',
   park:'M12 3l5 6h-2l4 5h-5v5h-4v-5H5l4-5H7zM4 21h16',
 };
@@ -233,8 +234,10 @@ function GeographicMap({place,onChoose,onClose}) {
     function mapPadding(includeDetails=false){
       const details=includeDetails&&frame.current.closest('.geographic-layout').querySelector('.details');
       const narrow=matchMedia('(max-width: 760px)').matches;
+      const directory=frame.current.closest('.geographic-layout').querySelector('.place-directory');
+      const expanded=directory?.querySelector('[aria-expanded=true]');
       return {
-        paddingTopLeft:[22,heading.offsetHeight+30],
+        paddingTopLeft:[!narrow&&expanded?directory.offsetWidth+32:22,heading.offsetHeight+30],
         paddingBottomRight:[details&&!narrow?details.offsetWidth+30:22,details&&narrow?details.offsetHeight+20:26],
       };
     }
@@ -357,7 +360,8 @@ function GeographicMap({place,onChoose,onClose}) {
         .setLatLng(place.at).setContent(card).addTo(overlays);
     } else if(place.kind==='rail'){
       const line=place.line?railLines.get(place.line):place;
-      if(!map.getBounds().contains(place.at))map.panTo(place.at,{animate:false});
+      if(place.line)map.fitBounds(L.latLngBounds([place.at,place.at]),{...mapPadding(),maxZoom:17});
+      else if(!map.getBounds().contains(place.at))map.panTo(place.at,{animate:false});
       L.polyline(line.paths,{pane:'routeLayer',color:'#fff9ff',weight:8,interactive:false}).addTo(overlays);
       L.polyline(line.paths,{pane:'routeLayer',color:'#853bbc',weight:5,interactive:false}).addTo(overlays);
       activeRouteHit(line.paths,closeSelectedRoute);

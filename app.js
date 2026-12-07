@@ -105,6 +105,40 @@ function LocationDetails({place,close}) {
   );
 }
 
+const directoryGroups = [
+  ['공원',place=>place.kind==='park'],
+  ['음식·카페',place=>['restaurant','cafe','fast_food'].includes(place.kind)],
+  ['상점',place=>place.kind==='shop'],
+  ['학교',place=>['school','university'].includes(place.kind)],
+  ['전철역',place=>place.kind==='rail'],
+  ['하천',place=>place.kind==='river'],
+  ['기타',place=>!['park','restaurant','cafe','fast_food','shop','school','university','rail','river'].includes(place.kind)],
+].map(([label,includes])=>[label,[...searchIndex,...window.riverWalks].filter(includes)]);
+const narrowDirectory=()=>matchMedia('(max-width: 760px)').matches;
+
+function PlaceDirectory({selected,onChoose}) {
+  const [open,setOpen]=React.useState(()=>!narrowDirectory());
+  const [group,setGroup]=React.useState(0);
+  const listRef=React.useRef(null);
+  return h('aside',{className:'place-directory','aria-label':'지도 장소 목록'},
+    h('button',{type:'button',className:'directory-toggle','aria-expanded':open,'aria-controls':'directory-content',
+      onClick:()=>setOpen(value=>!value)},'장소 목록',h('span',{'aria-hidden':true},open?'−':'+')),
+    open&&h('div',{id:'directory-content'},
+      h('div',{className:'directory-filters','aria-label':'장소 유형'},
+        ...directoryGroups.map(([label],index)=>h('button',{key:label,type:'button','aria-pressed':group===index,
+          onClick:()=>{setGroup(index);if(listRef.current)listRef.current.scrollTop=0;}},label))),
+      h('ul',{className:'directory-list',ref:listRef},
+        ...directoryGroups[group][1].map(item=>{
+          const icon=item.kind==='river'?'river':placeIcon(item);
+          return h('li',{key:item.id},h('button',{type:'button','data-place-id':item.id,
+            'aria-pressed':selected?.id===item.id,
+            onClick:()=>{if(narrowDirectory())setOpen(false);onChoose(item);}},
+            h('svg',{viewBox:'0 0 24 24',className:'directory-icon place-kind-'+icon,'aria-hidden':true},
+              h('path',{d:iconPaths[icon]})),
+            h('span',null,item.name,item.section&&h('small',null,item.section),item.address&&h('small',null,item.address))));
+        }))));
+}
+
 function App() {
   const [place,setPlace]=React.useState(null);
   const closeRef=React.useRef(null);
@@ -133,6 +167,7 @@ function App() {
         h('h1',null,'한양대학교 ERICA',h('br'),' 생활하기 좋은 곳'),
         h('p',{className:'atlas-caption'},'안산시 공원의 공간 분포와 이용자 평점 비교')),
       h(PlaceSearch,{onChoose:result=>setPlace({...result})})),
+      h(PlaceDirectory,{selected:place,onChoose:choose}),
       h('div',{className:'map-frame'},h(GeographicMap,{place,onChoose:choose,onClose:close})),
       selected ? h(Details,{park:selected,close,closeRef}) :
         place && place.kind!=='river' && place.kind!=='road' && place.kind!=='rail' && h(LocationDetails,{place,close})),
